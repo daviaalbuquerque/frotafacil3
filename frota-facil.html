@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Frota Fácil</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css" />
+<style>
+:root {
+  --green: #1D9E75; --green-dark: #0F6E56; --red: #E24B4A; --red-dark: #A32D2D;
+  --amber: #BA7517; --amber-bg: #FAEEDA;
+  --blue: #378ADD; --blue-bg: #E6F1FB; --blue-text: #0C447C;
+  --bg: #F5F5F3; --surface: #fff; --border: rgba(0,0,0,0.12);
+  --text: #1a1a1a; --muted: #666; --radius: 10px; --radius-sm: 6px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1a1a1a; --surface: #242424; --border: rgba(255,255,255,0.12);
+    --text: #f0f0f0; --muted: #999;
+    --blue-bg: #0c2a44; --blue-text: #85B7EB;
+    --amber-bg: #2a1f08;
+  }
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; font-size: 15px; }
+.hidden { display: none !important; }
+
+/* Setup screen */
+.setup-wrap { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 1rem; }
+.setup-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 2rem; width: 100%; max-width: 520px; }
+.setup-header { display: flex; align-items: center; gap: 10px; margin-bottom: 0.5rem; }
+.setup-header i { font-size: 26px; color: var(--green); }
+.setup-header h1 { font-size: 20px; font-weight: 600; }
+.setup-desc { font-size: 13px; color: var(--muted); margin-bottom: 1.5rem; line-height: 1.6; }
+.steps { display: flex; flex-direction: column; gap: 12px; margin-bottom: 1.5rem; }
+.step { display: flex; gap: 12px; align-items: flex-start; }
+.step-num { background: var(--green); color: #fff; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+.step-body { font-size: 13px; line-height: 1.6; color: var(--text); }
+.step-body code { background: var(--bg); padding: 1px 5px; border-radius: 3px; font-family: monospace; font-size: 12px; color: var(--green); }
+.url-field { display: flex; gap: 8px; align-items: center; }
+.url-field input { flex: 1; font-size: 13px; }
+.btn { padding: 9px 18px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 500; cursor: pointer; border: none; font-family: inherit; transition: background 0.15s, transform 0.1s; }
+.btn:active { transform: scale(0.98); }
+.btn-primary { background: var(--green); color: #fff; }
+.btn-primary:hover { background: var(--green-dark); }
+.btn-secondary { background: transparent; color: var(--text); border: 1px solid var(--border); }
+.btn-secondary:hover { background: var(--bg); }
+.btn-danger { background: var(--red); color: #fff; }
+.btn-danger:hover { background: var(--red-dark); }
+.btn-sm { padding: 6px 13px; font-size: 13px; }
+.err { font-size: 12px; color: var(--red); margin-top: 6px; }
+.info-box { background: var(--blue-bg); color: var(--blue-text); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 13px; line-height: 1.5; margin-top: 1rem; }
+
+/* Auth */
+.auth-wrap { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 1rem; }
+.auth-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 2rem; width: 100%; max-width: 360px; }
+.brand { display: flex; align-items: center; gap: 10px; margin-bottom: 0.25rem; }
+.brand i { font-size: 26px; color: var(--green); }
+.brand span { font-size: 20px; font-weight: 600; }
+.auth-sub { font-size: 13px; color: var(--muted); margin-bottom: 1.5rem; }
+.field { margin-bottom: 1rem; }
+.field label { display: block; font-size: 12px; font-weight: 500; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.03em; }
+.field input, .field select, .field textarea { width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 14px; background: var(--surface); color: var(--text); font-family: inherit; }
+.field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--green); }
+.field textarea { resize: none; height: 70px; }
+.link { color: var(--green); cursor: pointer; text-decoration: none; font-size: 13px; }
+.center { text-align: center; margin-top: 1rem; color: var(--muted); font-size: 13px; }
+.spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-right: 6px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* App layout */
+.app { max-width: 940px; margin: 0 auto; padding: 0 1rem 2rem; }
+.topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0.75rem 1rem; display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; position: sticky; top: 0; z-index: 10; }
+.topbar-left { display: flex; align-items: center; gap: 10px; }
+.topbar-left i { font-size: 22px; color: var(--green); }
+.topbar-left span { font-size: 16px; font-weight: 600; }
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+.badge-user { background: var(--blue-bg); color: var(--blue-text); padding: 3px 10px; border-radius: 100px; font-size: 12px; font-weight: 600; }
+
+/* Tabs */
+.tabs { display: flex; gap: 2px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 3px; margin-bottom: 1.5rem; }
+.tab { flex: 1; padding: 8px 6px; font-size: 13px; font-weight: 500; cursor: pointer; border: none; background: transparent; border-radius: 5px; color: var(--muted); font-family: inherit; display: flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap; transition: background 0.1s, color 0.1s; }
+.tab.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+.tab-badge { background: var(--red); color: #fff; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 100px; margin-left: 2px; }
+
+/* Section */
+.section-title { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 0.75rem; display: flex; align-items: center; gap: 6px; text-transform: uppercase; letter-spacing: 0.04em; }
+.row-between { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; }
+
+/* Vehicle cards */
+.vehicles-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-bottom: 1.5rem; }
+.v-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s; position: relative; }
+.v-card:hover { border-color: rgba(0,0,0,0.25); }
+.v-card.available { border-left: 3px solid var(--green); }
+.v-card.inuse { border-left: 3px solid var(--red); cursor: default; }
+.v-status { display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.05em; }
+.dot { width: 7px; height: 7px; border-radius: 50%; }
+.dot.green { background: var(--green); }
+.dot.red { background: var(--red); }
+.v-name { font-size: 15px; font-weight: 600; margin-bottom: 2px; }
+.v-plate { font-size: 12px; color: var(--muted); margin-bottom: 8px; font-family: monospace; }
+.v-km { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 4px; }
+.v-who { font-size: 12px; color: var(--red); font-weight: 500; margin-top: 6px; }
+.v-purpose { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.v-alert { font-size: 11px; color: var(--amber); background: var(--amber-bg); padding: 3px 7px; border-radius: 4px; display: inline-flex; align-items: center; gap: 3px; margin-top: 6px; font-weight: 500; }
+
+/* In-use list */
+.inuse-card { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--red); border-radius: var(--radius); padding: 1rem; margin-bottom: 12px; }
+.inuse-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+.inuse-vehicle { font-size: 15px; font-weight: 600; }
+.inuse-plate { font-size: 12px; color: var(--muted); font-family: monospace; }
+.meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; margin-bottom: 10px; }
+.meta-row .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.meta-row .val { font-size: 13px; font-weight: 500; }
+.return-form { border-top: 1px solid var(--border); padding-top: 12px; display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+.return-form .field { margin-bottom: 0; flex: 1; min-width: 130px; }
+
+/* Dashboard */
+.metrics-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-bottom: 1.5rem; }
+.metric { background: var(--bg); border-radius: var(--radius-sm); padding: 1rem; }
+.metric .lbl { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+.metric .val { font-size: 24px; font-weight: 700; }
+.chart-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; margin-bottom: 1rem; }
+.chart-card h3 { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.bar-lbl { font-size: 12px; min-width: 120px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar-track { flex: 1; background: var(--bg); border-radius: 4px; height: 20px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 4px; display: flex; align-items: center; padding-left: 8px; font-size: 11px; font-weight: 600; color: #fff; }
+.bar-count { font-size: 12px; color: var(--muted); min-width: 32px; text-align: right; }
+.reco { display: flex; gap: 10px; padding: 10px; border-radius: var(--radius-sm); background: var(--bg); margin-bottom: 8px; }
+.reco i { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+.reco.warn i { color: var(--amber); }
+.reco.ok i { color: var(--green); }
+.reco.info i { color: var(--blue); }
+.reco p { font-size: 13px; line-height: 1.5; }
+
+/* Logs */
+.log-table { width: 100%; font-size: 13px; border-collapse: collapse; }
+.log-table th { text-align: left; padding: 8px 10px; color: var(--muted); border-bottom: 1px solid var(--border); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 600; }
+.log-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); }
+.log-table tr:last-child td { border-bottom: none; }
+.tag { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 100px; background: var(--bg); color: var(--muted); font-weight: 500; }
+.empty { text-align: center; padding: 2.5rem; color: var(--muted); font-size: 14px; }
+.empty i { font-size: 36px; display: block; margin-bottom: 8px; opacity: 0.35; }
+
+/* Modal */
+.modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 1rem; }
+.modal { background: var(--surface); border-radius: var(--radius); padding: 1.5rem; width: 100%; max-width: 420px; max-height: 90vh; overflow-y: auto; }
+.modal-title { font-size: 16px; font-weight: 600; margin-bottom: 1rem; display: flex; align-items: center; gap: 8px; }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 1.25rem; }
+
+/* Loading overlay */
+.loading-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.35); display: flex; align-items: center; justify-content: center; z-index: 200; }
+.loading-box { background: var(--surface); border-radius: var(--radius); padding: 1.25rem 2rem; display: flex; align-items: center; gap: 12px; font-size: 14px; }
+.spin { width: 20px; height: 20px; border: 2px solid var(--border); border-top-color: var(--green); border-radius: 50%; animation: spin 0.7s linear infinite; }
+</style>
+</head>
+<body>
+
+<!-- SETUP SCREEN -->
+<div id="screen-setup" class="setup-wrap">
+  <div class="setup-card">
+    <div class="setup-header">
+      <i class="ti ti-steering-wheel"></i>
+      <h1>Frota Fácil</h1>
+    </div>
+    <p class="setup-desc">Configure a conexão com o Google Sheets para começar. Siga os passos abaixo:</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">Abra sua <strong>Planilha Google</strong> e vá em <strong>Extensões → Apps Script</strong></div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">Apague o código existente, cole o conteúdo do arquivo <code>Code.gs</code> e salve (<code>Ctrl+S</code>)</div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">Clique em <strong>Implantar → Nova implantação</strong>. Tipo: <em>App da Web</em>. Executar como: <em>Eu</em>. Acesso: <em>Qualquer pessoa</em>. Clique em <strong>Implantar</strong> e autorize</div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-body">Copie a <strong>URL do app da web</strong> gerada e cole abaixo:</div>
+      </div>
+    </div>
+    <div class="field">
+      <label>URL do Apps Script</label>
+      <div class="url-field">
+        <input type="url" id="setup-url" placeholder="https://script.google.com/macros/s/..." />
+        <button class="btn btn-primary" onclick="saveSetup()">Conectar</button>
+      </div>
+    </div>
+    <div id="setup-err" class="err hidden"></div>
+    <div class="info-box">
+      <i class="ti ti-info-circle"></i> As abas <strong>Usuarios, Veiculos, UsoAtivo</strong> e <strong>Historico</strong> serão criadas automaticamente na planilha.
+    </div>
+  </div>
+</div>
+
+<!-- AUTH SCREEN -->
+<div id="screen-auth" class="auth-wrap hidden">
+  <div class="auth-card">
+    <div class="brand"><i class="ti ti-steering-wheel"></i><span>Frota Fácil</span></div>
+    <p class="auth-sub">Sistema de controle de veículos</p>
+
+    <div id="login-form">
+      <div class="field"><label>Matrícula</label><input type="text" id="login-mat" placeholder="Ex: MAT001" /></div>
+      <div class="field"><label>Senha</label><input type="password" id="login-pass" placeholder="••••••" /></div>
+      <div id="login-err" class="err hidden"></div>
+      <button class="btn btn-primary" style="width:100%;margin-top:0.25rem" onclick="doLogin()">Entrar</button>
+      <div class="center">Sem conta? <a class="link" onclick="showReg()">Cadastre-se</a></div>
+      <div class="center" style="margin-top:0.5rem"><a class="link" onclick="resetSetup()">← Alterar URL do Apps Script</a></div>
+    </div>
+
+    <div id="reg-form" class="hidden">
+      <div class="field"><label>Nome completo</label><input type="text" id="reg-name" placeholder="Seu nome" /></div>
+      <div class="field"><label>Matrícula</label><input type="text" id="reg-mat" placeholder="Ex: MAT003" /></div>
+      <div class="field"><label>Senha</label><input type="password" id="reg-pass" placeholder="Mínimo 4 caracteres" /></div>
+      <div id="reg-err" class="err hidden"></div>
+      <button class="btn btn-primary" style="width:100%;margin-top:0.25rem" onclick="doRegister()">Criar conta</button>
+      <div class="center"><a class="link" onclick="showLogin()">← Voltar ao login</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- LOADING -->
+<div id="loading" class="loading-overlay hidden">
+  <div class="loading-box"><div class="spin"></div><span id="loading-msg">Carregando...</span></div>
+</div>
+
+<!-- MAIN APP -->
+<div id="screen-main" class="hidden">
+  <div class="topbar">
+    <div class="topbar-left"><i class="ti ti-steering-wheel"></i><span>Frota Fácil</span></div>
+    <div class="topbar-right">
+      <span class="badge-user" id="user-badge"></span>
+      <button class="btn btn-secondary btn-sm" onclick="doLogout()"><i class="ti ti-logout"></i> Sair</button>
+    </div>
+  </div>
+
+  <div class="app">
+    <div class="tabs">
+      <button class="tab active" id="tab-fleet" onclick="goTab('fleet')"><i class="ti ti-car"></i> Frota</button>
+      <button class="tab" id="tab-inuse" onclick="goTab('inuse')"><i class="ti ti-clock"></i> Em uso<span id="inuse-count-badge" class="tab-badge hidden"></span></button>
+      <button class="tab" id="tab-dash" onclick="goTab('dash')"><i class="ti ti-chart-bar"></i> Dashboard</button>
+      <button class="tab" id="tab-logs" onclick="goTab('logs')"><i class="ti ti-list"></i> Histórico</button>
+    </div>
+
+    <!-- FROTA -->
+    <div id="tab-fleet-content">
+      <div class="row-between">
+        <div class="section-title"><i class="ti ti-car-garage"></i> Veículos disponíveis</div>
+        <button class="btn btn-secondary btn-sm" onclick="openAddVehicle()"><i class="ti ti-plus"></i> Adicionar</button>
+      </div>
+      <div class="vehicles-grid" id="avail-grid"></div>
+      <div class="section-title"><i class="ti ti-car"></i> Em uso agora</div>
+      <div class="vehicles-grid" id="inuse-grid"></div>
+    </div>
+
+    <!-- EM USO -->
+    <div id="tab-inuse-content" class="hidden">
+      <div class="section-title" style="margin-bottom:1rem"><i class="ti ti-clock"></i> Veículos em campo</div>
+      <div id="inuse-detail"></div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="tab-dash-content" class="hidden">
+      <div class="metrics-grid" id="dash-metrics"></div>
+      <div class="chart-card"><h3>Uso por colaborador</h3><div id="chart-users"></div></div>
+      <div class="chart-card"><h3>Finalidades mais comuns</h3><div id="chart-purposes"></div></div>
+      <div class="chart-card"><h3>Km percorrido por veículo</h3><div id="chart-vehicles"></div></div>
+      <div class="chart-card"><h3>Recomendações</h3><div id="recos"></div></div>
+    </div>
+
+    <!-- HISTÓRICO -->
+    <div id="tab-logs-content" class="hidden">
+      <div class="section-title" style="margin-bottom:1rem"><i class="ti ti-list"></i> Histórico de uso</div>
+      <div style="overflow-x:auto">
+        <table class="log-table">
+          <thead><tr>
+            <th>Data</th><th>Veículo</th><th>Colaborador</th><th>Finalidade</th>
+            <th>Km saída</th><th>Km retorno</th><th>Km percorrido</th><th>Duração</th>
+          </tr></thead>
+          <tbody id="logs-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: USAR VEÍCULO -->
+<div id="modal-use" class="modal-backdrop hidden">
+  <div class="modal">
+    <div class="modal-title"><i class="ti ti-key"></i> Registrar saída</div>
+    <div id="modal-vname" style="font-size:14px;font-weight:600;color:var(--green);margin-bottom:1rem"></div>
+    <div class="field"><label>Finalidade</label>
+      <select id="use-purpose">
+        <option value="">Selecione...</option>
+        <option>Buscar alguém na portaria</option>
+        <option>Compra de material</option>
+        <option>Busca de material</option>
+        <option>Missão especial a pedido da diretoria</option>
+        <option>Manutenção / revisão</option>
+        <option>Transporte interno</option>
+      </select>
+    </div>
+    <div class="field"><label>Horário de saída</label><input type="time" id="use-time" /></div>
+    <div class="field"><label>Observações (opcional)</label><textarea id="use-obs" placeholder="Detalhes adicionais..."></textarea></div>
+    <div id="use-err" class="err hidden"></div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('modal-use')">Cancelar</button>
+      <button class="btn btn-primary" onclick="confirmUse()"><i class="ti ti-car"></i> Confirmar saída</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ADICIONAR VEÍCULO -->
+<div id="modal-addv" class="modal-backdrop hidden">
+  <div class="modal">
+    <div class="modal-title"><i class="ti ti-plus"></i> Adicionar veículo</div>
+    <div class="field"><label>Nome / Modelo</label><input type="text" id="av-name" placeholder="Ex: Fiat Strada Endurance" /></div>
+    <div class="field"><label>Placa</label><input type="text" id="av-plate" placeholder="Ex: ABC-1234" /></div>
+    <div class="field"><label>Quilometragem atual (km)</label><input type="number" id="av-km" placeholder="Ex: 45000" /></div>
+    <div class="field"><label>Km para alerta de manutenção</label><input type="number" id="av-alert" placeholder="Ex: 50000 (opcional)" /></div>
+    <div id="av-err" class="err hidden"></div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('modal-addv')">Cancelar</button>
+      <button class="btn btn-primary" onclick="confirmAddVehicle()">Adicionar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const PURPOSE_COLORS = ['#1D9E75','#378ADD','#D85A30','#9933cc','#BA7517','#D4537E'];
+let API_URL = localStorage.getItem('ff_api_url') || '';
+let currentUser = null;
+let vehicles = [], uses = [], logs = [];
+let selectedVehicleId = null;
+
+// ---- SETUP ----
+function init() {
+  if (API_URL) { showAuth(); }
+  else { show('screen-setup'); }
+}
+
+async function saveSetup() {
+  const url = document.getElementById('setup-url').value.trim();
+  const errEl = document.getElementById('setup-err');
+  if (!url.startsWith('https://script.google.com')) {
+    errEl.textContent = 'Cole a URL completa do Apps Script.'; errEl.classList.remove('hidden'); return;
+  }
+  showLoading('Testando conexão...');
+  try {
+    const r = await api('login', { mat: '__PING__', senha: '' }, url);
+    localStorage.setItem('ff_api_url', url);
+    API_URL = url;
+    hideLoading();
+    showAuth();
+  } catch (e) {
+    hideLoading();
+    errEl.textContent = 'Não foi possível conectar. Verifique a URL e as permissões de acesso.';
+    errEl.classList.remove('hidden');
+  }
+}
+
+function resetSetup() { show('screen-setup'); hide('screen-auth'); }
+
+// ---- API ----
+async function api(action, body = {}, url = API_URL) {
+  const res = await fetch(url, {
+    method: 'POST',
+    body: JSON.stringify({ action, ...body }),
+    headers: { 'Content-Type': 'text/plain' },
+    redirect: 'follow'
+  });
+  return res.json();
+}
+
+// ---- AUTH ----
+function showAuth() { hide('screen-setup'); show('screen-auth'); hide('screen-main'); showLogin(); }
+function showLogin() { show('login-form'); hide('reg-form'); }
+function showReg() { hide('login-form'); show('reg-form'); }
+
+async function doLogin() {
+  const mat = document.getElementById('login-mat').value.trim().toUpperCase();
+  const pass = document.getElementById('login-pass').value;
+  const errEl = document.getElementById('login-err');
+  showLoading('Entrando...');
+  try {
+    const r = await api('login', { mat, senha: pass });
+    hideLoading();
+    if (!r.ok) { errEl.textContent = r.error; errEl.classList.remove('hidden'); return; }
+    errEl.classList.add('hidden');
+    currentUser = r.user;
+    document.getElementById('user-badge').textContent = r.user.nome;
+    hide('screen-auth'); show('screen-main');
+    await loadAll();
+    goTab('fleet');
+  } catch(e) { hideLoading(); errEl.textContent = 'Erro de conexão.'; errEl.classList.remove('hidden'); }
+}
+
+async function doRegister() {
+  const nome = document.getElementById('reg-name').value.trim();
+  const mat = document.getElementById('reg-mat').value.trim().toUpperCase();
+  const pass = document.getElementById('reg-pass').value;
+  const errEl = document.getElementById('reg-err');
+  if (!nome || !mat || pass.length < 4) { errEl.textContent = 'Preencha todos os campos (senha mínimo 4 caracteres).'; errEl.classList.remove('hidden'); return; }
+  showLoading('Cadastrando...');
+  try {
+    const r = await api('register', { nome, mat, senha: pass });
+    hideLoading();
+    if (!r.ok) { errEl.textContent = r.error; errEl.classList.remove('hidden'); return; }
+    errEl.classList.add('hidden');
+    showLogin();
+    document.getElementById('login-mat').value = mat;
+  } catch(e) { hideLoading(); errEl.textContent = 'Erro de conexão.'; errEl.classList.remove('hidden'); }
+}
+
+function doLogout() { currentUser = null; vehicles = []; uses = []; logs = []; showAuth(); }
+
+// ---- DATA ----
+async function loadAll() {
+  showLoading('Carregando dados...');
+  try {
+    const [rv, ru, rl] = await Promise.all([api('getVehicles'), api('getUsoAtivo'), api('getHistorico')]);
+    vehicles = rv.ok ? rv.data : [];
+    uses = ru.ok ? ru.data : [];
+    logs = rl.ok ? rl.data : [];
+    const cnt = uses.length;
+    const badge = document.getElementById('inuse-count-badge');
+    if (cnt > 0) { badge.textContent = cnt; badge.classList.remove('hidden'); } else { badge.classList.add('hidden'); }
+  } catch(e) {}
+  hideLoading();
+}
+
+// ---- TABS ----
+function goTab(tab) {
+  ['fleet','inuse','dash','logs'].forEach(t => {
+    document.getElementById('tab-'+t+'-content').classList.add('hidden');
+    document.getElementById('tab-'+t).classList.remove('active');
+  });
+  document.getElementById('tab-'+tab+'-content').classList.remove('hidden');
+  document.getElementById('tab-'+tab).classList.add('active');
+  if (tab === 'fleet') renderFleet();
+  if (tab === 'inuse') renderInUse();
+  if (tab === 'dash') renderDash();
+  if (tab === 'logs') renderLogs();
+}
+
+// ---- FLEET ----
+function renderFleet() {
+  const activeIds = uses.map(u => u.veiculoId);
+  const avail = vehicles.filter(v => !activeIds.includes(v.id));
+  const busy = vehicles.filter(v => activeIds.includes(v.id));
+
+  document.getElementById('avail-grid').innerHTML = avail.length === 0
+    ? '<div class="empty"><i class="ti ti-car-garage"></i>Nenhum veículo disponível</div>'
+    : avail.map(v => vCard(v, 'available')).join('');
+
+  document.getElementById('inuse-grid').innerHTML = busy.length === 0
+    ? '<p style="font-size:13px;color:var(--muted);padding:0.25rem 0 1rem">Nenhum veículo em campo</p>'
+    : busy.map(v => vCard(v, 'inuse')).join('');
+}
+
+function vCard(v, status) {
+  const use = uses.find(u => u.veiculoId === v.id);
+  const pct = v.alertaKm ? v.km / v.alertaKm : 0;
+  const alertHtml = pct >= 0.95 && v.alertaKm
+    ? `<div class="v-alert"><i class="ti ti-alert-triangle"></i> Manutenção ${pct >= 1 ? 'vencida' : 'próxima'}</div>` : '';
+  const userHtml = use ? `<div class="v-who"><i class="ti ti-user"></i> ${use.nomeUsuario}</div><div class="v-purpose">${use.finalidade} · ${use.horaSaida}</div>` : '';
+  const onclick = status === 'available' ? `onclick="openUseModal('${v.id}')"` : '';
+  return `<div class="v-card ${status}" ${onclick} title="${status==='available'?'Clique para registrar saída':'Em uso'}">
+    <div class="v-status"><div class="dot ${status==='available'?'green':'red'}"></div>${status==='available'?'Disponível':'Em uso'}</div>
+    <div class="v-name">${v.nome}</div>
+    <div class="v-plate">${v.placa}</div>
+    <div class="v-km"><i class="ti ti-road" style="font-size:13px"></i> ${v.km.toLocaleString('pt-BR')} km</div>
+    ${userHtml}${alertHtml}
+  </div>`;
+}
+
+// ---- USE MODAL ----
+function openUseModal(vehicleId) {
+  selectedVehicleId = vehicleId;
+  const v = vehicles.find(x => x.id === vehicleId);
+  document.getElementById('modal-vname').textContent = v ? `${v.nome} — ${v.placa}` : '';
+  document.getElementById('use-purpose').value = '';
+  document.getElementById('use-obs').value = '';
+  document.getElementById('use-time').value = nowTime();
+  document.getElementById('use-err').classList.add('hidden');
+  document.getElementById('modal-use').classList.remove('hidden');
+}
+
+async function confirmUse() {
+  const purpose = document.getElementById('use-purpose').value;
+  const obs = document.getElementById('use-obs').value;
+  const time = document.getElementById('use-time').value;
+  const errEl = document.getElementById('use-err');
+  if (!purpose) { errEl.textContent = 'Selecione a finalidade.'; errEl.classList.remove('hidden'); return; }
+  const v = vehicles.find(x => x.id === selectedVehicleId);
+  showLoading('Registrando saída...');
+  try {
+    const r = await api('iniciarUso', {
+      veiculoId: selectedVehicleId, mat: currentUser.mat, nomeUsuario: currentUser.nome,
+      finalidade: purpose, observacao: obs,
+      horaSaida: new Date().toLocaleDateString('pt-BR') + ' ' + time,
+      kmSaida: v ? v.km : 0
+    });
+    hideLoading();
+    if (!r.ok) { errEl.textContent = r.error; errEl.classList.remove('hidden'); return; }
+    closeModal('modal-use');
+    await loadAll();
+    renderFleet();
+  } catch(e) { hideLoading(); errEl.textContent = 'Erro de conexão.'; errEl.classList.remove('hidden'); }
+}
+
+// ---- IN-USE TAB ----
+function renderInUse() {
+  const el = document.getElementById('inuse-detail');
+  if (uses.length === 0) {
+    el.innerHTML = '<div class="empty"><i class="ti ti-car-garage"></i>Nenhum veículo em campo</div>'; return;
+  }
+  el.innerHTML = uses.map(u => {
+    const v = vehicles.find(x => x.id === u.veiculoId);
+    const canReturn = currentUser && (currentUser.mat === u.mat || currentUser.role === 'admin');
+    const returnForm = canReturn
+      ? `<div class="return-form">
+          <div class="field"><label>Km ao retornar</label><input type="number" id="ret-km-${u.id}" placeholder="${v ? v.km + 1 : ''}" /></div>
+          <div class="field"><label>Hora de retorno</label><input type="time" id="ret-time-${u.id}" value="${nowTime()}" /></div>
+          <button class="btn btn-primary btn-sm" onclick="doReturn('${u.id}')"><i class="ti ti-check"></i> Registrar retorno</button>
+        </div>`
+      : `<p style="font-size:12px;color:var(--muted);margin-top:8px">Somente ${u.nomeUsuario} ou admin pode encerrar.</p>`;
+    return `<div class="inuse-card">
+      <div class="inuse-top">
+        <div><div class="inuse-vehicle">${v ? v.nome : 'Veículo'}</div><div class="inuse-plate">${v ? v.placa : ''}</div></div>
+        <span class="tag" style="background:#FAECE7;color:#993C1D">Em uso</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-row"><div class="lbl">Colaborador</div><div class="val">${u.nomeUsuario}</div></div>
+        <div class="meta-row"><div class="lbl">Finalidade</div><div class="val">${u.finalidade}</div></div>
+        <div class="meta-row"><div class="lbl">Saída</div><div class="val">${u.horaSaida}</div></div>
+        <div class="meta-row"><div class="lbl">Km na saída</div><div class="val">${v ? v.km.toLocaleString('pt-BR') : '—'} km</div></div>
+      </div>
+      ${u.observacao ? `<p style="font-size:12px;color:var(--muted);margin-bottom:8px">${u.observacao}</p>` : ''}
+      ${returnForm}
+      <div id="ret-err-${u.id}" class="err hidden"></div>
+    </div>`;
+  }).join('');
+}
+
+async function doReturn(useId) {
+  const kmEl = document.getElementById('ret-km-' + useId);
+  const timeEl = document.getElementById('ret-time-' + useId);
+  const errEl = document.getElementById('ret-err-' + useId);
+  const use = uses.find(u => u.id === useId);
+  const v = use ? vehicles.find(x => x.id === use.veiculoId) : null;
+  const km = parseInt(kmEl.value);
+  if (!km || (v && km < v.km)) {
+    errEl.textContent = 'Informe o km correto (maior ou igual ao da saída).'; errEl.classList.remove('hidden'); return;
+  }
+  showLoading('Encerrando uso...');
+  try {
+    const r = await api('encerrarUso', { useId, kmRetorno: km, horaRetorno: timeEl.value });
+    hideLoading();
+    if (!r.ok) { errEl.textContent = r.error; errEl.classList.remove('hidden'); return; }
+    await loadAll();
+    renderInUse();
+  } catch(e) { hideLoading(); errEl.textContent = 'Erro de conexão.'; errEl.classList.remove('hidden'); }
+}
+
+// ---- DASHBOARD ----
+function renderDash() {
+  const totalTrips = logs.length;
+  const totalKm = logs.reduce((s, l) => s + l.kmPercorrido, 0);
+  const avgKm = totalTrips > 0 ? Math.round(totalKm / totalTrips) : 0;
+  const uniqUsers = [...new Set(logs.map(l => l.nomeUsuario))].length;
+
+  document.getElementById('dash-metrics').innerHTML = `
+    <div class="metric"><div class="lbl">Total de viagens</div><div class="val">${totalTrips}</div></div>
+    <div class="metric"><div class="lbl">Km total</div><div class="val">${totalKm.toLocaleString('pt-BR')}</div></div>
+    <div class="metric"><div class="lbl">Km médio</div><div class="val">${avgKm}</div></div>
+    <div class="metric"><div class="lbl">Colaboradores</div><div class="val">${uniqUsers}</div></div>
+    <div class="metric"><div class="lbl">Em campo agora</div><div class="val" style="color:${uses.length > 0 ? 'var(--red)' : 'var(--green)'}">${uses.length}</div></div>
+  `;
+
+  const userMap = {}; logs.forEach(l => { userMap[l.nomeUsuario] = (userMap[l.nomeUsuario] || 0) + 1; });
+  const userArr = Object.entries(userMap).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  const maxU = userArr.length > 0 ? userArr[0][1] : 1;
+  document.getElementById('chart-users').innerHTML = userArr.length === 0
+    ? '<p style="color:var(--muted);font-size:13px">Sem dados ainda.</p>'
+    : userArr.map(([n, c]) => barRow(n, c, maxU, '#1D9E75', c + 'x')).join('');
+
+  const purpMap = {}; logs.forEach(l => { purpMap[l.finalidade] = (purpMap[l.finalidade] || 0) + 1; });
+  const purpArr = Object.entries(purpMap).sort((a, b) => b[1] - a[1]);
+  const maxP = purpArr.length > 0 ? purpArr[0][1] : 1;
+  document.getElementById('chart-purposes').innerHTML = purpArr.length === 0
+    ? '<p style="color:var(--muted);font-size:13px">Sem dados ainda.</p>'
+    : purpArr.map(([n, c], i) => barRow(n, c, maxP, PURPOSE_COLORS[i % PURPOSE_COLORS.length], c + 'x')).join('');
+
+  const vkmMap = {}; logs.forEach(l => { vkmMap[l.nomeVeiculo] = (vkmMap[l.nomeVeiculo] || 0) + l.kmPercorrido; });
+  vehicles.forEach(v => { if (!vkmMap[v.nome]) vkmMap[v.nome] = 0; });
+  const vkmArr = Object.entries(vkmMap).sort((a, b) => b[1] - a[1]);
+  const maxV = vkmArr.length > 0 ? vkmArr[0][1] : 1;
+  document.getElementById('chart-vehicles').innerHTML = vkmArr.length === 0
+    ? '<p style="color:var(--muted);font-size:13px">Sem dados ainda.</p>'
+    : vkmArr.map(([n, km]) => barRow(n, km, Math.max(maxV, 1), '#378ADD', km.toLocaleString('pt-BR') + ' km')).join('');
+
+  // Recos
+  const recos = [];
+  vehicles.forEach(v => {
+    if (v.alertaKm) {
+      const pct = v.km / v.alertaKm;
+      if (pct >= 1) recos.push({ type: 'warn', icon: 'ti-alert-triangle', text: `<strong>${v.nome}</strong> ultrapassou o km de manutenção programada (${v.km.toLocaleString('pt-BR')} / ${v.alertaKm.toLocaleString('pt-BR')} km). Agende revisão urgente.` });
+      else if (pct >= 0.95) recos.push({ type: 'warn', icon: 'ti-alert-triangle', text: `<strong>${v.nome}</strong> está a ${(v.alertaKm - v.km).toLocaleString('pt-BR')} km da manutenção. Fique atento!` });
+    }
+  });
+  if (userArr.length > 0 && totalTrips > 5 && userArr[0][1] / totalTrips > 0.5)
+    recos.push({ type: 'info', icon: 'ti-info-circle', text: `<strong>${userArr[0][0]}</strong> realizou mais da metade das viagens (${userArr[0][1]} de ${totalTrips}). Considere distribuir melhor o uso da frota.` });
+  if (purpArr.length > 0 && totalTrips > 5 && purpArr[0][1] / totalTrips > 0.6)
+    recos.push({ type: 'info', icon: 'ti-bulb', text: `A finalidade "<strong>${purpArr[0][0]}</strong>" representa mais de 60% das saídas. Avalie se há necessidade de recurso dedicado para esta demanda.` });
+  if (recos.length === 0) recos.push({ type: 'ok', icon: 'ti-circle-check', text: 'Tudo certo! Continue registrando os usos para receber insights mais detalhados.' });
+  document.getElementById('recos').innerHTML = recos.map(r =>
+    `<div class="reco ${r.type}"><i class="ti ${r.icon}"></i><p>${r.text}</p></div>`
+  ).join('');
+}
+
+function barRow(label, val, max, color, suffix) {
+  const pct = max > 0 ? Math.round(val / max * 100) : 5;
+  return `<div class="bar-row">
+    <div class="bar-lbl" title="${label}">${label.length > 18 ? label.slice(0, 18) + '…' : label}</div>
+    <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${color}">${pct > 20 ? suffix : ''}</div></div>
+    <div class="bar-count">${suffix}</div>
+  </div>`;
+}
+
+// ---- LOGS ----
+function renderLogs() {
+  const el = document.getElementById('logs-body');
+  if (logs.length === 0) { el.innerHTML = '<tr><td colspan="8" class="empty"><i class="ti ti-list"></i>Nenhum registro ainda</td></tr>'; return; }
+  el.innerHTML = logs.slice(0, 100).map(l => `<tr>
+    <td>${l.data}<br><span style="color:var(--muted);font-size:11px">${l.horaSaida || ''}</span></td>
+    <td>${l.nomeVeiculo}<br><span style="color:var(--muted);font-family:monospace;font-size:11px">${l.placa}</span></td>
+    <td>${l.nomeUsuario}</td>
+    <td><span class="tag">${l.finalidade}</span></td>
+    <td>${l.kmSaida.toLocaleString('pt-BR')}</td>
+    <td>${l.kmRetorno.toLocaleString('pt-BR')}</td>
+    <td><strong>${l.kmPercorrido.toLocaleString('pt-BR')} km</strong></td>
+    <td>${l.duracaoMin >= 60 ? Math.floor(l.duracaoMin / 60) + 'h ' + (l.duracaoMin % 60) + 'min' : l.duracaoMin + 'min'}</td>
+  </tr>`).join('');
+}
+
+// ---- ADD VEHICLE ----
+function openAddVehicle() {
+  ['av-name','av-plate','av-km','av-alert'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('av-err').classList.add('hidden');
+  document.getElementById('modal-addv').classList.remove('hidden');
+}
+
+async function confirmAddVehicle() {
+  const nome = document.getElementById('av-name').value.trim();
+  const placa = document.getElementById('av-plate').value.trim();
+  const km = parseInt(document.getElementById('av-km').value);
+  const alertaKm = parseInt(document.getElementById('av-alert').value) || null;
+  const errEl = document.getElementById('av-err');
+  if (!nome || !placa || isNaN(km)) { errEl.textContent = 'Preencha nome, placa e km.'; errEl.classList.remove('hidden'); return; }
+  showLoading('Adicionando veículo...');
+  try {
+    const r = await api('addVehicle', { nome, placa, km, alertaKm });
+    hideLoading();
+    if (!r.ok) { errEl.textContent = r.error; errEl.classList.remove('hidden'); return; }
+    closeModal('modal-addv');
+    await loadAll();
+    renderFleet();
+  } catch(e) { hideLoading(); errEl.textContent = 'Erro de conexão.'; errEl.classList.remove('hidden'); }
+}
+
+// ---- UTILS ----
+function nowTime() {
+  const d = new Date();
+  return d.getHours().toString().padStart(2, '0') + ':' + d.getMinutes().toString().padStart(2, '0');
+}
+function show(id) { document.getElementById(id).classList.remove('hidden'); }
+function hide(id) { document.getElementById(id).classList.add('hidden'); }
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+function showLoading(msg) { document.getElementById('loading-msg').textContent = msg; show('loading'); }
+function hideLoading() { hide('loading'); }
+
+init();
+</script>
+</body>
+</html>
